@@ -17,7 +17,9 @@ const themeCss = themes
       `:root[data-theme='${t.type}']{--theme-color:${t.color.primary};--background-color:${t.color.background};--background-image:url('${t.image}')}` +
       // 夜间模式（2026-10-09）：同一条规则再加一个属性选择器 —— :root 上 data-theme 与
       // data-scheme 同时命中时才生效，特异性天然更高，不必依赖文档顺序。
-      `:root[data-theme='${t.type}'][data-scheme='dark']{--background-color:${t.color.darkBackground}}`,
+      // 2026-12-11 方案 B：暗色同时覆盖 --theme-color（提亮到 ≥5.5:1）与
+      // --panel-surface（背景同色相 +6% 白派生），二者原先一个沿用亮色值、一个固定 #2a2724。
+      `:root[data-theme='${t.type}'][data-scheme='dark']{--background-color:${t.color.darkBackground};--theme-color:${t.color.darkPrimary};--panel-surface:${t.color.darkPanelSurface}}`,
   )
   .join('');
 ---

@@ -23,6 +23,17 @@ export interface Theme {
     background: string;
     /** 夜间模式（data-scheme='dark'）下的页面底色：保住色相、明度压到约 11% */
     darkBackground: string;
+    /**
+     * 夜间模式强调色（2026-12-11 方案 B）：原 primary 直接沿用亮色值，
+     * Indigo/Terracotta 在暗底仅 2.99/3.93:1、作文字不达标；这里给出暗色专用提亮值，
+     * 统一提到 ≥5.5:1（已达标主题沿用原值）。用于链接、hover、选中态、竖条等。
+     */
+    darkPrimary: string;
+    /**
+     * 夜间模式表面色（2026-12-11 方案 B）：原 --panel-surface 固定 #2a2724、与各主题
+     * 暗底差值不均（12%–18%）。改为「所在主题暗底 +6% 白」同色相派生，读作浮起的一层。
+     */
+    darkPanelSurface: string;
   };
   image: string;
   url: string;
@@ -54,7 +65,13 @@ const themes: Theme[] = [
     type: 'Coral',
     name: '朱砂點記',
     description: 'illus.不想当画家的Leo',
-    color: { primary: '#E06458', background: '#FCFAF2', darkBackground: '#201E18' },
+    color: {
+      primary: '#E06458',
+      background: '#FCFAF2',
+      darkBackground: '#201E18',
+      darkPrimary: '#E37368',
+      darkPanelSurface: '#2D2C26',
+    },
     image: WallpaperWhite,
     url: 'https://www.pixiv.net/artworks/133591148',
   },
@@ -62,7 +79,13 @@ const themes: Theme[] = [
     type: 'Sage',
     name: '綠意初萌',
     description: 'illus.门特ment',
-    color: { primary: '#7EA08A', background: '#F3F7F2', darkBackground: '#1A2018' },
+    color: {
+      primary: '#7EA08A',
+      background: '#F3F7F2',
+      darkBackground: '#1A2018',
+      darkPrimary: '#7EA08A',
+      darkPanelSurface: '#282D26',
+    },
     image: WallpaperWhite,
     url: 'https://v.douyin.com/BlCBRA-Syyg/',
   },
@@ -70,7 +93,13 @@ const themes: Theme[] = [
     type: 'Azure',
     name: '天光雲影',
     description: 'illus.紺屋',
-    color: { primary: '#74B5DB', background: '#DBEAF1', darkBackground: '#181D20' },
+    color: {
+      primary: '#74B5DB',
+      background: '#DBEAF1',
+      darkBackground: '#181D20',
+      darkPrimary: '#74B5DB',
+      darkPanelSurface: '#262B2D',
+    },
     image: WallpaperWhite,
     url: 'https://www.pixiv.net/artworks/118359840',
   },
@@ -78,7 +107,13 @@ const themes: Theme[] = [
     type: 'Indigo',
     name: '深海星辰',
     description: 'illus.Rafa',
-    color: { primary: '#5260A6', background: '#E2E5F5', darkBackground: '#181920' },
+    color: {
+      primary: '#5260A6',
+      background: '#E2E5F5',
+      darkBackground: '#181920',
+      darkPrimary: '#848EC0',
+      darkPanelSurface: '#26272D',
+    },
     image: WallpaperWhite,
     url: 'https://www.pixiv.net/users/3970196',
   },
@@ -86,7 +121,13 @@ const themes: Theme[] = [
     type: 'Mauve',
     name: '落星微塵',
     description: 'illus.花铭',
-    color: { primary: '#BF9997', background: '#F2E1DC', darkBackground: '#201A18' },
+    color: {
+      primary: '#BF9997',
+      background: '#F2E1DC',
+      darkBackground: '#201A18',
+      darkPrimary: '#BF9997',
+      darkPanelSurface: '#2D2826',
+    },
     image: WallpaperWhite,
     url: 'https://www.pixiv.net/artworks/134109172',
   },
@@ -94,7 +135,13 @@ const themes: Theme[] = [
     type: 'Slate',
     name: '煙波浩渺',
     description: 'illus.nawtis✤',
-    color: { primary: '#8996B2', background: '#D8E2EC', darkBackground: '#181C20' },
+    color: {
+      primary: '#8996B2',
+      background: '#D8E2EC',
+      darkBackground: '#181C20',
+      darkPrimary: '#8996B2',
+      darkPanelSurface: '#262A2D',
+    },
     image: WallpaperWhite,
     url: 'https://www.pixiv.net/artworks/135637025',
   },
@@ -102,7 +149,13 @@ const themes: Theme[] = [
     type: 'Terracotta',
     name: '秋色連波',
     description: 'illus.门特ment',
-    color: { primary: '#C15C42', background: '#F3E8DB', darkBackground: '#201C18' },
+    color: {
+      primary: '#C15C42',
+      background: '#F3E8DB',
+      darkBackground: '#201C18',
+      darkPrimary: '#CE7E6A',
+      darkPanelSurface: '#2D2A26',
+    },
     image: WallpaperWhite,
     url: 'https://v.douyin.com/bwDvrIOTCvA/',
   },
@@ -110,7 +163,13 @@ const themes: Theme[] = [
     type: 'Lilac',
     name: '紫夢初醒',
     description: 'illus.Miracle',
-    color: { primary: '#8C78B0', background: '#E3DBED', darkBackground: '#1C1820' },
+    color: {
+      primary: '#8C78B0',
+      background: '#E3DBED',
+      darkBackground: '#1C1820',
+      darkPrimary: '#9A88B9',
+      darkPanelSurface: '#2A262D',
+    },
     image: WallpaperWhite,
     url: 'https://www.pixiv.net/artworks/149130893',
   },

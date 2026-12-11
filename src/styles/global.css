@@ -206,7 +206,8 @@ svg[hidden] {
        对比度 13.5–14.2:1（8 暗底两端），比初版 11.4 亮、比上版 15.3–16.1 收，
        同时与粗体色拉开约 21/通道的差，保证粗体可辨。 */
     --font-color: #eae7e2;
-    --line-color: rgb(255 255 255 / 0.32);
+    /* 2026-12-11 方案 B：0.32→0.45，分隔线由 2.89–2.92:1 提到 4.4:1（过非文本 3:1） */
+    --line-color: rgb(255 255 255 / 0.45);
     --fill-color: rgba(255, 255, 255, 0.06);
     --mask-color: rgba(255, 255, 255, 0.03); /* PostList 悬浮遮罩：0.05→0.03→0.02→**0.03 定稿**（Δ≈+6.7/通道） */
     --wallpaper-opacity: 0.05;
@@ -864,4 +865,22 @@ svg[hidden] {
     font-weight: var(--shiki-dark-font-weight) !important;
     text-decoration: var(--shiki-dark-text-decoration) !important;
   }
+}
+
+/* ===== 方案 B 深色适配（2026-12-11）=====
+ * 暗底上去掉「黑色投影」——黑投影在暗底几乎不可见，等同不存在的浮层；
+ * 并清除 Panel「近白主题修复」在暗色下叠加的 7% 黑（暗色不需要，只会把 head/foot 压得更暗）。
+ * 卡片/面板的层次改由 --panel-surface（背景同色相 +6% 白派生）与 --line-color（0.45）的亮度差表达，
+ * 见 themes.ts 的 darkPrimary/darkPanelSurface 与 ThemeStyles.astro 的暗色块。
+ * 放在 @layer 之外：无层声明优先级高于 @layer 内的组件规则。 */
+:root[data-scheme='dark'] .panel .content,
+:root[data-scheme='dark'] .panel .description,
+:root[data-scheme='dark'] .search-panel,
+:root[data-scheme='dark'] .tocd-panel {
+  box-shadow: none;
+}
+:root[data-scheme='dark'] .panel .head,
+:root[data-scheme='dark'] .panel .foot,
+:root[data-scheme='dark'] .panel .description::before {
+  background-image: none !important;
 }
