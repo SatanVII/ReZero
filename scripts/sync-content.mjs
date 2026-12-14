@@ -5,6 +5,7 @@
  * 用法：
  *   CONTENT_REPO=https://github.com/<user>/<blog>.git npm run content:sync
  *   未设置 CONTENT_REPO 时，直接使用本地 content/ 目录（仅同步其中的 IMAGES）
+ *   SKIP_CONTENT_SYNC=1 时跳过 git pull（仍镜像 IMAGES），仅用于本地提速
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -14,6 +15,7 @@ const root = process.cwd()
 const contentDir = path.join(root, 'content')
 const imagesDir = path.join(contentDir, 'IMAGES')
 const repo = process.env.CONTENT_REPO || ''
+const skipPull = process.env.SKIP_CONTENT_SYNC === '1'
 
 /**
  * 跑一条外部命令。
@@ -57,14 +59,14 @@ const copyImages = () => {
 const main = () => {
   if (repo) {
     if (fs.existsSync(path.join(contentDir, '.git'))) {
-      console.log(`[sync] git pull ${repo}`)
+      console.log(skipPull ? '[sync] SKIP_CONTENT_SYNC=1：跳过 git pull（仍镜像 IMAGES）' : `[sync] git pull ${repo}`)
       /*
        * pull 失败不阻断（2026-10-31）：离线、代理故障、或本地有未推送改动时报
        * 「fatal: Not possible to fast-forward」都是常事，而本地 content/ 里的文章
        * 已经够构建。原先这里 throw，于是断网时 `npm run dev` 直接起不来
        * （predev 就是跑这个脚本），dev 服务器一个字都不输出。
        */
-      run('git', ['-C', contentDir, 'pull', '--ff-only'], { optional: true })
+      if (!skipPull) run('git', ['-C', contentDir, 'pull', '--ff-only'], { optional: true })
     } else {
       console.log(`[sync] git clone ${repo}`)
       // clone 是必需步骤：没有 content/ 就没有任何文章，必须让构建失败

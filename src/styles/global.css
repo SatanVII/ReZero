@@ -337,6 +337,19 @@ svg[hidden] {
     background-color: transparent;
   }
 
+  /*
+   * Firefox 不支持 ::-webkit-scrollbar（上面三块它全部忽略），
+   * 只能用标准的 scrollbar-color（thumb 主题色 / track 透明）。
+   * 必须用 @supports (-moz-appearance: none) 圈起来：Chrome 121+ 也认 scrollbar-color，
+   * 一旦声明会让上面的 ::-webkit-scrollbar 5px 细条整体失效（掉回默认粗条）。
+   * Firefox 的滚动条无法自定义圆角，宽度也只能 thin/auto（没有 5px 那么细）。
+   */
+  @supports (-moz-appearance: none) {
+    :root {
+      scrollbar-color: var(--theme-color) transparent;
+    }
+  }
+
   /* custom selection */
   ::selection {
     color: var(--theme-color);
