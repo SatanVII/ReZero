@@ -105,16 +105,16 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
            散落在所有页面，同站出现「真粗体 / 合成粗体」两套观感，与正文字体统一的目标
            冲突。用户 2026-10-31「保证主页的声明和正文字体声明一样，一劳永逸，体积是
            可以接受的」→ 与 regular 一起全站声明并 preload，任何页面、任何面板的粗体
-           都是同一套字形。首屏字体代价：921.9 + 937.8 ≈ 1.86MB（mono 仍按需）。
+           都是同一套字形。首屏字体代价：1576 + 1625 ≈ 3.2MB（2026-12-14 补全 GB2312 全集后；mono 仍按需）。
          · 为什么必须 preload：938KB 若不 preload，首屏会先出现合成加粗/系统楷体，
            等字体到达后再换一次 —— 那正是「字体后渲染」。preload 后实测 17~36ms 到位。
          · font-weight 在 css 里声明为区间 `600 700`：实测 .prose strong 计算字重 600、
            h2 为 700，写成区间才能两者都命中本 face，不会回落成正文的 400。
          · 集外字已不可能出现（字表直接取自 font-charset.json 的 regular）。若将来正文
            扩字表，粗体必须同步重建，否则又会出现「正文是文楷、标题掉楷体」的错配。
-         ?v=6 与 css 里 src 的版本号必须同步（/assets/(.*) 是 immutable 一年缓存）。 -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/styles/fonts/lxgw-wenkai-bold-subset.woff2?v=6" />
-    <link rel="stylesheet" href="/assets/styles/fonts/lxgw-wenkai-bold-subset.css?v=6" />
+            ?v=7 与 css 里 src 的版本号必须同步（/assets/(.*) 是 immutable 一年缓存）。 -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/styles/fonts/lxgw-wenkai-bold-subset.woff2?v=7" />
+    <link rel="stylesheet" href="/assets/styles/fonts/lxgw-wenkai-bold-subset.css?v=7" />
     <!-- Mono（2026-10-29 改为单文件子集）：--font-mono 指向 'LXGW WenKai Mono'。
          此前用 97 个 unicode-range 分片，一个代码块里的中文散落在十几片里逐片到达 →
          与粗体同源的「一跳一跳」。实测文章页为几个中文代码字下了 12 片 / 622.7KB，
@@ -132,14 +132,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
          搜出来的标题与摘要缺 18.1% 汉字，一条结果里两种楷体。用户权衡后接受 922KB
          （2026-10-31「从点开主页开始就声明加载那个四千多字的字集，是可以接受的」），
          于是取消分流 —— 正文与搜索面板同一份字体，也不再需要「打开搜索才开始下字体」的延迟加载。
-         · ?v= regular 4，与 css 的 src 版本号必须同步（immutable 一年缓存）。
+          · ?v= regular 5，与 css 的 src 版本号必须同步（immutable 一年缓存）。
          · 旧的 844 字小表（含告警脚本的 lite 比对与重建脚本）已于 2026-10-31 整体删除，
            `check-font-coverage.mjs` 现在只校验 regular / bold / mono 三套。
          兜底：改导航或固定文案后若个别字回落系统楷体，`scripts/check-font-coverage.mjs`
          会在 prebuild 报缺字（直接读 css 的 unicode-range 当真相源，并扫描 src/），
          按 AGENTS.md §3.3.1 重跑子集即可。 -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/styles/fonts/lxgw-wenkai-subset.woff2?v=4" />
-    <link rel="stylesheet" href="/assets/styles/fonts/lxgw-wenkai-subset.css?v=4" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/styles/fonts/lxgw-wenkai-subset.woff2?v=5" />
+    <link rel="stylesheet" href="/assets/styles/fonts/lxgw-wenkai-subset.css?v=5" />
     <!-- 站名字体 preload（2026-10-27 补）：--font-site 首字 ZQKNanBei 是首屏最大的
          可见文字，此前要等 global.css 解析完才发起请求，慢网下能明显看到
          「先楷体/宋体回退 → 再跳成郑庆科」的 FOUT。字体 preload 必须 crossorigin。 -->
