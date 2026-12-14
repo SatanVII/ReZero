@@ -82,12 +82,8 @@
      * 展开期间锁在主题色 —— 点过图标后指针往往已经离开，不能再退回墨色。
      */
     color: var(--font-color);
-    /*
-     * 不展开时变淡：图标是常驻的辅助控件，实心墨色存在感太强（用户反馈「太黑」）。
-     * 回到最初的透明度方案 —— 常态 0.42，指针进入交互区抬到 0.85，展开时 1（最亮）。
-     * 颜色规则不变：常态墨色，hover / 展开转主题色。
-     */
-    opacity: 0.42;
+    /* 常态未打开 = 原色（与右上角搜索/太阳同为实心墨色，不调透明度）。 */
+    opacity: 1;
     cursor: pointer;
     place-items: center;
     transition:
@@ -99,7 +95,7 @@
   .tocd:not(.open) .tocd-ball:hover,
   .tocd:not(.open) .tocd-ball:focus-visible {
     color: var(--theme-color);
-    opacity: 0.85;
+    opacity: 1;
   }
   .tocd-ball svg {
     width: 22px;
@@ -315,11 +311,15 @@
          * 加上 `scrollY` 换算回「页面顶端时的视口坐标」后，结果与滚动位置无关；
          * 再夹紧到视口内兜底：任何极端值都不允许把图标送出屏幕。
          */
-        const titleEl = document.querySelector<HTMLElement>('article > h2');
-        const tr = titleEl?.getBoundingClientRect();
-        const raw = tr ? tr.bottom + scrollY - box.height - BALL_LIFT : sr.bottom + GAP_BALL;
-        const maxTop = Math.max(8, innerHeight - box.height - 8);
-        root.style.top = `${Math.min(Math.max(8, Math.round(raw)), maxTop)}px`;
+        /*
+         * 2026-12-14 用户定案：水平仍对齐太阳图标中线（见下方 right，左右不变）；
+         * 纵向改到「下方」，与左侧栏底部那排图标（`.side .nav.nav-x` 社媒行）等高居中。
+         */
+        const socialRow = document.querySelector<HTMLElement>('.side .nav.nav-x');
+        const so = socialRow?.getBoundingClientRect();
+        const cTop =
+          so && so.height > 0 ? so.top + so.height / 2 - box.height / 2 : innerHeight / 2 - box.height / 2;
+        root.style.top = `${Math.round(cTop)}px`;
         root.style.left = 'auto';
         root.style.right = `${Math.round(fixedR - cx - box.width / 2)}px`;
         root.style.bottom = 'auto';
