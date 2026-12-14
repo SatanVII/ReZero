@@ -277,8 +277,6 @@
 
     /* ---------- 定位：球贴太阳图标 / 移动端右下角；面板贴大标题 ---------- */
     const MOBILE = 1024; // 与 .scheme-toggle-desktop 的隐藏断点一致
-    const GAP_BALL = 6; // 拿不到标题时，图标接在太阳图标下方的间距
-    const BALL_LIFT = 20; // 图标底端比标题文字底端再抬高 20px（2026-10-30 四次微调 2 → +3 → +7 → +5 = 17；2026-10-31 +3 使图标顶到太阳图标底的净间距 = 16px，与左侧栏导航图标间距一致）
 
     // fixed 包含块因 scrollbar-gutter: stable both-edges 内缩约 5px，
     // 写 right 前必须换算（探针实现在 utils/fixedBox，与 BackTop 共用）。
