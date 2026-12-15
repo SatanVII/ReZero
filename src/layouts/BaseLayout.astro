@@ -387,7 +387,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
    */
   document.addEventListener('astro:before-swap', (event) => {
     const newDoc = (event as unknown as { newDocument?: Document }).newDocument;
-    if (newDoc) newDoc.documentElement.dataset.scheme = resolveScheme();
+    if (newDoc) {
+      newDoc.documentElement.dataset.scheme = resolveScheme();
+      newDoc.documentElement.classList.add('booted'); // 新文档直接带 booted：换页不重播 .nav zoomIn（首载没有 before-swap，仍会播）
+    }
   });
 
   document.addEventListener('astro:after-swap', (event) => {
@@ -520,7 +523,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   };
 
     document.addEventListener('astro:page-load', () => {
-      document.documentElement.classList.add('booted'); // 首载完成标记：此后 .nav 的入场动画不再随换页重播
+      // 首载完成标记：此后 .nav 的入场动画不再随换页重播。
+      // 首载这一刻（约 170ms）zoomIn 才播到一半，不能立刻加 booted 把它截断；
+      // 等 0.3s 动画播完再加（换页的新文档已由 before-swap 预先带 booted）。
+      if (!document.documentElement.classList.contains('booted')) {
+        window.setTimeout(() => document.documentElement.classList.add('booted'), 350);
+      }
       updateActiveNav();
       if (currentTheme) syncThemePanel(currentTheme);
       setupAos();

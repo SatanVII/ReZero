@@ -22,14 +22,19 @@
   @apply z-10;
 }
 
-/* 入场动画禁用：换页重插会重启 CSS 动画，常驻导航保持静止 */
+/* 首载弹入：旧站 Header/index.css 的 .nav zoomIn（全局 CSS，侧栏 .nav 同样吃到） */
 .side .nav {
-  animation: none;
+  animation: zoomIn 0.3s ease-out;
   /*
    * 注意：不要在这里设 cursor:pointer。nav 列占满侧栏高度、图标靠 justify-end 沉底，
    * 整列手型会让图标**上方的空白**也变成交互区（用户实测反馈）。
    * 手型只由 `.nav > a`（图标盒）与导航期间的 html.navigating 提供。
    */
+}
+/* 首载后才加 booted（见 BaseLayout），换页的新文档由 before-swap 直接带 booted，
+   所以 zoomIn 只在刷新首载播一次，ClientRouter 换页不重播。 */
+html.booted .side .nav {
+  animation: none;
 }
 
 /* 颜色过渡：0.3s（对齐旧站 duration-300） */
