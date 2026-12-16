@@ -354,6 +354,14 @@ import Search from '@/components/icons/Search.astro';
     }
   }
 
+  /* 2026-12-16：768–1023px 时 Header 显示横向导航（6 项共 432px）+ 太阳按钮，
+     按「太阳 + 汉堡」算的 right:100px 正好盖在导航上。此时移动搜索按钮到 nav 左侧 8px：
+     right = 24(px-6) + 40(太阳) + 8(gap) + 432(nav) + 8(间隙) = 512px。
+     768 以下改走汉堡菜单（Header 的 sm→md 断点），继续用上面 right:100px。 */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .search-btn { right: 512px; }
+  }
+
   /*
    * 面板：视觉与 .tocd-panel 保持同一套（底色 96% + 1 层原始 texture.png + 相位锁视口）。
    * 改这一块必须同步目录面板，否则两块面板的纸纹浓度/相位会分家（用户 2026-10-31 要求「同款」）。

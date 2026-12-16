@@ -258,10 +258,18 @@ svg[hidden] {
     -webkit-text-stroke: 0.2px;
     color: var(--font-color);
     background-color: var(--background-color);
-    /* 2026-12-15：page-in 改回旧站方向（+1.5rem 起始）。实测 390 宽时仅 html 的
-       overflow-x:clip 兜不住（scrollWidth 390→414、还能 scrollTo 19）——
-       给 body 也 clip 后才能压回 390。clip 不建滚动容器，不影响 sticky/fixed。 */
-    overflow-x: clip;
+    /* 2026-12-16：page-in 的右移溢出改由 .page-clip 包层裁剪（见 @layer components）——
+       不能给 body 加 overflow-x:clip：body 是侧栏的祖先，会把 .side .nav a::after
+       的 hover 提示首字（left:-1.5rem）一起裁掉（11 寸横屏反馈「想」「章」）。 */
+  }
+
+  /* 2026-12-16：Tailwind container 在各断点刚过的窄带里贴住视口左缘（body x=5），
+     侧栏 hover 提示 left:-1.5rem 的起点为负（如 1024 宽：a.x=9 → 提示 x=-15），
+     html 的 overflow-x:clip 会把第一个字裁掉。给这些窄带的 body 让 20px 左内边距。 */
+  @media (min-width:1024px) and (max-width:1063px),
+         (min-width:1280px) and (max-width:1319px),
+         (min-width:1536px) and (max-width:1575px) {
+    body { padding-left: 20px; }
   }
 
   /* P1-5：纸质纹理改为固定定位伪元素——滚动走合成层，消除 attachment:fixed 的重绘开销 */
@@ -362,6 +370,12 @@ svg[hidden] {
 }
 
 @layer components {
+  /* 2026-12-16：page-in 右移 1.5rem 的横向溢出由这层裁剪（原先误用 body overflow-x:clip，
+     把侧栏 hover 提示的首字裁掉了）。只裁 page-wrap 的溢出；侧栏在包层之外不受影响。 */
+  .page-clip {
+    @apply max-w-[64rem] flex-1 min-w-0;
+    overflow-x: clip;
+  }
   /* 旧站 app/template.tsx：内容容器（普通块级 flex 子项）+ 切页进场动画 */
   .page-wrap {
     @apply max-w-[64rem] flex-1 min-w-0;
@@ -374,7 +388,7 @@ svg[hidden] {
        * 起始位移用 **+1.5rem（向右）** → 0，对齐旧站 app/template.tsx 的
        * translate-x-6（视觉上是「从右往左」滑入，2026-12-15 用户指定复刻）。
        * 2026-09-27 曾因右向起始位移在部分 Android 内核浏览器上产生横向瞬时溢出
-       * 而改成 -1.5rem；现在 html 与 body 都 overflow-x:clip（见上），已兜底裁掉
+       * 而改成 -1.5rem；现在 html 与 .page-clip 包层都是 overflow-x:clip（见上），已兜底裁掉
        * 横向溢出，改回旧站方向后已复测（390 宽手机无 scrollWidth 变化）。
        */
       transform: translateX(1.5rem);

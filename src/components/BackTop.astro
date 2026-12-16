@@ -10,10 +10,9 @@
  *     16 网格 → 21×10（2026-10-30 试过，用户判「存在感过强」已回退）
  *   - 位置：
  *       桌面（≥1024px）→ 水平居中于正文栏中线，距底 EDGE + LIFT_DESKTOP
- *       移动（<1024px）→ 目录图标**正上方**，垂直净间隙 16px（与右上「太阳↔目录」、
- *         左侧栏导航图标之间的净间隙同一数值），水平与目录图标**中心对齐**
- *         （2026-10-31 用户要求「移动至右下角目录图标的上方，保证距离差不多，一定对齐」；
- *          2026-10-30 的旧版是视口居中 + 12px 间隙，已弃用）
+ *       移动（<1024px）→ 2026-12-16 用户要求：**文章水平正中间（.prose 中线）**，
+ *         并与上移一格后的目录图标同一水平中线（中心等高）
+ *         （此前 2026-10-31 版是在目录图标正上方、中心对齐、净间隙 16）
  *   - 显隐：滚过 0.8 屏才出现，过渡与目录图标一致（opacity / color 0.2s ease）
  *   - 不改变正文布局（position: fixed），也不触碰目录组件的任何逻辑
  *
@@ -170,30 +169,23 @@
       }
 
       /*
-       * 移动端：**坐在目录图标正上方，并与它中心对齐**（用户 2026-10-31）。
-       * 垂直直接读目录图标的 rect 而不是写死像素 —— 目录位置由它自己的 JS 算
-       * （底部还受 safe-area 影响），读实测值才能保证净间隙恒为 GAP。
-       * 水平取目录图标 rect 的中线，减自身半宽与 fixedL 换到 fixed 包含块坐标系
-       * （与桌面分支同一换算方式，移动端 gutter 为 0）。
-       * 两者都是 fixed 定位且不跟滚动，尺寸/换页后重算一次即可。
+       * 移动端（2026-12-16 用户新要求）：**回到顶部图标移到文章水平正中间，
+       * 并与目录图标同一水平中线**（目录图标已按同次要求上移一格）。
+       * 水平取 .prose 的中线（文章正文栏中心）；垂直取目录图标 rect 的中心 y
+       * —— 两者都是 fixed 定位且不跟滚动，尺寸/换页后重算一次即可。
        */
       const toc = document.querySelector<HTMLElement>('[data-toc-ball]');
       const tr = toc?.getBoundingClientRect();
       btn.style.top = 'auto';
       if (tr && tr.width > 0) {
-        const tcx = (tr.left + tr.right) / 2;
-        /*
-         * 两个细节，缺一个就歪 0.3~0.4px：
-         * ① **不做 Math.round**：目录图标右对齐 16px + 宽 22 → 中心落在 x.34 这种小数上，
-         *    取整会让箭头中心偏 0.35px；fixed 支持亚像素，保留两位即可精确同心。
-         * ② **用 top 而不是 bottom 锚定**：`innerHeight` 是整数，而真实布局视口在
-         *    deviceScaleFactor=2 下是 844.36 这种小数，用 `innerHeight - tr.top` 反推
-         *    bottom 会漏掉那 0.36px（实测净间隙 15.64 而非 16.00）。top 与 tr.top
-         *    处在同一坐标系（都相对视口顶），直接相减没有这项误差。
-         */
-        btn.style.left = `${(tcx - btn.offsetWidth / 2 - fixedL).toFixed(2)}px`;
+        const pr = document.querySelector('.prose')?.getBoundingClientRect();
+        const pcx = pr && pr.width > 0 ? (pr.left + pr.right) / 2 : innerWidth / 2;
+        const tcy = (tr.top + tr.bottom) / 2;
+        /* 不做 Math.round：.prose 中线在 375 宽下是 187.5，取整会让箭头中心偏 0.5px；
+           fixed 支持亚像素，保留两位即可精确同心。 */
+        btn.style.left = `${(pcx - btn.offsetWidth / 2 - fixedL).toFixed(2)}px`;
         btn.style.right = 'auto';
-        btn.style.top = `${(tr.top - btn.offsetHeight - GAP).toFixed(2)}px`;
+        btn.style.top = `${(tcy - btn.offsetHeight / 2).toFixed(2)}px`;
         btn.style.bottom = 'auto';
       } else {
         // 拿不到目录图标时退回右下角，边距与桌面同一基准

@@ -296,8 +296,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       面板自身是 fixed 定位，不依赖所在位置，放在这一层桌面/移动端都可用。
     -->
     <Panel hidden />
-    <div class="page-wrap">
-      <slot />
+    <div class="page-clip">
+      <div class="page-wrap">
+        <slot />
+      </div>
     </div>
 
     <!-- 正文图片灯箱：构建期输出静态标记，运行时只挂一个委托监听器 -->

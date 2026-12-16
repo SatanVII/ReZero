@@ -20,9 +20,11 @@ const { pathname } = Astro.url;
   <h3 class="title text-4xl tracking-wider"><a href="/" class="text-current no-underline">晴晝夢</a></h3>
 
   <!-- 右端：导航 + 夜间模式切换 + 汉堡（2026-10-09：切换键置于**汉堡左侧**并与之对齐；
-       sm 以上汉堡隐藏时，它落在导航左侧同一行） -->
+       md 以上汉堡隐藏时，它落在导航左侧同一行）
+       2026-12-16：sm→md —— 640–767px 的横向 nav 会把搜索图标盖住（无空位），
+       这段改回汉堡菜单；768–1023px 的 nav 仍在，搜索按钮改到它的左侧（见 SearchBox.astro）。 -->
   <div class="flex items-center gap-2">
-    <nav class="nav hidden items-center sm:flex">
+    <nav class="nav hidden items-center md:flex">
       {
         navItems.map(({ href, name, Icon }) => (
           <a class={isNavActive(href, pathname) ? 'active' : undefined} href={href}>
@@ -35,7 +37,7 @@ const { pathname } = Astro.url;
 
     <SchemeToggle />
 
-    <div class="toggle flex w-7 flex-col sm:hidden" data-toggle-nav>
+    <div class="toggle flex w-7 flex-col md:hidden" data-toggle-nav>
       <span></span>
       <span></span>
       <span></span>

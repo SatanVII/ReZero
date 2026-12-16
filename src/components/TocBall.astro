@@ -4,8 +4,9 @@
  *
  * 设计约束（来自用户的明确要求）：
  *   - 只出现在文章正文页（由 posts/[slug].astro 挂载）
- *   - 没有「球」：不加圆形底、不留内边距，图标本身就是可点区域（22×22），
- *     无背景、无边框、无阴影，只有图标轮廓；交互范围＝图标尺寸
+ *   - 没有「球」：不加圆形底、不留内边距，无背景、无边框、无阴影，只有图标轮廓。
+ *     桌面（≥1024px）可点区域 = 图标本身 22×22；手机竖屏（<1024px）图标放大到
+ *     24×24（对齐 Header 的明暗切换图标），透明触控区扩到 44×44（2026-12-16）。
  *   - 位置固定、不可拖动：桌面在右上角太阳图标正下方（右缘与太阳右缘对齐、间距 12px）；
  *     移动端（<1024px，太阳图标在此断点隐藏）回到右下角
  *   - 面板：左缘对齐文章大标题左缘、顶部接标题字下边缘往下展开，桌面宽 246px，
@@ -67,7 +68,7 @@
        下面 CSS 里的定位只是脚本尚未执行时的兜底 */
   }
 
-  /* 只有图标：无背景/边框/阴影，可点区域等于图标尺寸 */
+  /* 只有图标：无背景/边框/阴影；桌面可点区域 = 22×22，手机由下方媒体查询扩到 44×44 */
   .tocd-ball {
     display: grid;
     width: 22px;
@@ -100,6 +101,35 @@
   .tocd-ball svg {
     width: 22px;
     height: 22px;
+  }
+  /*
+   * 手机竖屏（2026-12-16 用户要求）：
+   * ① 目录图标视觉尺寸向 Header 的明暗切换图标看齐 —— 那边在 ≤1023px 是 24×24
+   *    （global.css 的 @media max-width:1023px 段）。
+   * ② 「可交互范围＝图标尺寸」的旧约定在手机上只有 22×22，不够手指触控；
+   *    用透明 ::after 把命中区扩到 44×44（Apple HIG 44pt 下限），不参与 layout、
+   *    不改图标中心，也不改桌面端的 22×22 规格。
+   */
+  @media (max-width: 1023px) {
+    .tocd {
+      width: 24px;
+      height: 24px;
+    }
+    .tocd-ball {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      touch-action: manipulation;
+    }
+    .tocd-ball svg {
+      width: 24px;
+      height: 24px;
+    }
+    .tocd-ball::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+    }
   }
   .tocd.open .tocd-ball {
     color: var(--theme-color);
@@ -324,14 +354,15 @@
       } else {
         /*
          * 移动端：右下角（太阳图标在这个断点隐藏）。
-         * bottom 2026-10-30 由 16 改为 44（上移 28）：16px 贴底时单手拇指要蜷到
-         * 屏幕最下沿才够得着；44~66px 落在拇指自然扫过的范围内，同时仍贴近底部，
-         * 不会显得「飘到正文中间」。BackTop 读本图标的 rect 定位，会自动跟随。
+         * bottom 2026-10-30 由 16 改为 44；2026-12-16 用户要求「目录图标往上移到
+         * 回到顶部图标的位置」→ 把旧槽位让给它：旧回顶 top = 44 + 24(图标) +
+         * 16(gap) + 28(回顶) = 112 → bottom = 112 − 24 = 88。回顶横向改到文章
+         * 中线、与本图标同一水平中线（见 BackTop.astro）。
          */
         root.style.top = 'auto';
         root.style.left = 'auto';
         root.style.right = `${Math.round(fixedR - (window.visualViewport?.width ?? innerWidth) + 16)}px`;
-        root.style.bottom = '44px';
+        root.style.bottom = '88px';
       }
     };
 
