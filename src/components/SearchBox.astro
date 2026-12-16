@@ -426,6 +426,14 @@ import Search from '@/components/icons/Search.astro';
     }
   }
 
+  /* 2026-12-16：768–1023px 时按钮挪到了 nav 左侧（right:512px），面板若仍贴视口右缘，
+     会与按钮相距 176px。这里让面板右缘对齐按钮右缘；min() 保证 768~847 宽时
+     面板（320px）不出左边界（此时退成 left:1rem）。
+     ★ 必须写在上面 max-width:1023px 的面板规则之后 —— 同优先级，靠后者生效。 */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .search-panel { right: min(512px, calc(100% - 20rem - 1rem)); }
+  }
+
   .search-input {
     box-sizing: border-box;
     width: 100%;

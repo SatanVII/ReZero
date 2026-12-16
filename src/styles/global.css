@@ -373,7 +373,22 @@ svg[hidden] {
   /* 2026-12-16：page-in 右移 1.5rem 的横向溢出由这层裁剪（原先误用 body overflow-x:clip，
      把侧栏 hover 提示的首字裁掉了）。只裁 page-wrap 的溢出；侧栏在包层之外不受影响。 */
   .page-clip {
-    @apply max-w-[64rem] flex-1 min-w-0;
+    @apply flex-1 min-w-0;
+    /*
+     * 裁切框向左外扩 0.16rem（2.56px），内容的位置与宽度不变：
+     * 负 margin-left 让盒子左边界外移，等量 padding-left 把内容推回原位；overflow 的
+     * 裁切范围是 padding box，所以正好多放出这 2.56px。max-width 同步加上外扩量，
+     * 宽屏下内容区仍是 64rem。
+     * 为什么需要：文章列表悬停色条 .mask:before 是 left:-0.16rem，悬在列表项左缘外侧
+     * （旧站原样，2026-12-16 用户确认要保留）；而本层左缘与列表项左缘重合，
+     * 不外扩就会把色条切掉一截。2026-12-16 曾把色条改成 left:0 来避开裁切，
+     * 位置因此从外侧挪到了内侧，已撤销。
+     * ★ 只扩左侧，不要对称扩右侧：本层右缘在手机上贴着视口，右扩 2.56px 会让
+     *   390 宽的布局视口被撑到 393（2026-12-16 实测）。左侧溢出不会撑宽布局视口。
+     */
+    max-width: calc(64rem + 0.16rem);
+    margin-left: -0.16rem;
+    padding-left: 0.16rem;
     overflow-x: clip;
   }
   /* 旧站 app/template.tsx：内容容器（普通块级 flex 子项）+ 切页进场动画 */
@@ -582,6 +597,8 @@ svg[hidden] {
     content: '';
     position: absolute;
     top: 50%;
+    /* 悬在列表项左缘外侧（越出 2.56px），旧站原样。外层 .page-clip 的裁切框已为此
+       向外扩了 0.16rem，见 @layer components 里的说明；不要改成 0（会挪到内侧）。 */
     left: -0.16rem;
     width: 4.5px;
     height: 70%;
