@@ -171,22 +171,32 @@
       /*
        * 移动端（2026-12-16 用户新要求）：**回到顶部图标移到文章水平正中间，
        * 并与目录图标同一水平中线**（目录图标已按同次要求上移一格）。
-       * 水平取 .prose 的中线（文章正文栏中心）；垂直取目录图标 rect 的中心 y
-       * —— 两者都是 fixed 定位且不跟滚动，尺寸/换页后重算一次即可。
+       * 水平取 .prose 的中线（文章正文栏中心）；垂直**不能用目录图标 rect 的
+       * 中心 y 写成一个 top 像素值** —— 安卓 Chrome 滚动时地址栏收/展会改变
+       * 可见视口高度、却不派发 window.resize（2026-12-17 用户实测：回顶图标随
+       * 滚动上/下漂），固定 top 的数值快照就和 bottom:88px 锚底的目录图标脱节。
+       * 改为和目录图标用同一个 CSS bottom 锚点：读它的 computed bottom，加上
+       * 「两者中心等高」的差（bottom + height/2 对齐）。
        */
       const toc = document.querySelector<HTMLElement>('[data-toc-ball]');
       const tr = toc?.getBoundingClientRect();
       btn.style.top = 'auto';
-      if (tr && tr.width > 0) {
+      if (toc && tr && tr.width > 0) {
         const pr = document.querySelector('.prose')?.getBoundingClientRect();
         const pcx = pr && pr.width > 0 ? (pr.left + pr.right) / 2 : innerWidth / 2;
-        const tcy = (tr.top + tr.bottom) / 2;
+        const tocBottom = parseFloat(getComputedStyle(toc).bottom);
         /* 不做 Math.round：.prose 中线在 375 宽下是 187.5，取整会让箭头中心偏 0.5px；
            fixed 支持亚像素，保留两位即可精确同心。 */
         btn.style.left = `${(pcx - btn.offsetWidth / 2 - fixedL).toFixed(2)}px`;
         btn.style.right = 'auto';
-        btn.style.top = `${(tcy - btn.offsetHeight / 2).toFixed(2)}px`;
-        btn.style.bottom = 'auto';
+        if (Number.isFinite(tocBottom)) {
+          btn.style.bottom = `${(tocBottom + (tr.height - btn.offsetHeight) / 2).toFixed(2)}px`;
+          btn.style.top = 'auto';
+        } else {
+          // 兜底：万一某天 bottom 不是数值，退回按 rect 中心写 top
+          btn.style.top = `${((tr.top + tr.bottom) / 2 - btn.offsetHeight / 2).toFixed(2)}px`;
+          btn.style.bottom = 'auto';
+        }
       } else {
         // 拿不到目录图标时退回右下角，边距与桌面同一基准
         btn.style.left = 'auto';
